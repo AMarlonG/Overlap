@@ -1,8 +1,6 @@
-
-
 @import url('https://fonts.googleapis.com/css2?family=Josefin+Sans&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro&display=swap');
 
+/* Reset */
 *,
 *::before,
 *::after {
@@ -15,15 +13,6 @@
     font: inherit;
 }
 
-body {
-    min-height: 100svh;
-    line-height: 1.5;
-    background-color: #F0F0F0;
-    font-family: 'Josefin Sans', sans-serif;
-    font-size: var(--step-0);
-    list-style-type: none;
-}
-
 img,
 picture,
 video,
@@ -32,108 +21,110 @@ svg {
     display: block;
 }
 
+body {
+    min-height: 100svh;
+    line-height: 1.5;
+    background-color: #F0F0F0;
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: var(--step-0);
+}
+
+/* Layout: one set of named columns, shared with children through subgrid.
+   Overlaps come from areas whose lines cross, e.g. text starts before image ends. */
+.page {
+    container: page / inline-size;
+}
+
+/* No breakpoint: each track is a straight line between its phone size (375px)
+   and its desktop size (1280px). The text track takes whatever is left. */
 .container {
+    --margin: calc(11.93cqi - 1.55rem);
+
     display: grid;
-    grid-template-columns: 0.5fr 0.5fr 2fr 1.5fr 0.5fr;
-    grid-template-rows: 2rem minmax(300px, 650px) 5rem 1.5fr 0.5fr;
+    grid-template-columns:
+        [full-start] var(--margin)
+        [bubbles-start] max(0px, 14.14cqi - 3.31rem)
+        [cat-start image-start] calc(38.67cqi - 2.94rem)
+        [text-start] minmax(0, 1fr)
+        [image-end] calc(20.33cqi - 2.26rem)
+        [cat-end text-end bubbles-end] var(--margin)
+        [full-end];
+    row-gap: var(--space-section);
+    padding-block: 2rem;
 }
 
+/* Bubbles: own query container, so the gap scales with the component */
 .bubbles {
-    grid-area: 2 / 2 / span 1 / span 2;
-    display: grid;
-    grid-template-columns: repeat(8, auto);
-    grid-template-rows: repeat(8, auto);
-    gap: var(--space-3xs-xs);
-    max-width: 700px;
-    aspect-ratio: 1 / 1;
+    grid-column: bubbles;
+    container: bubbles / inline-size;
+    width: min(100%, 13.1rem + 33.6cqi, 700px);
+
+    ul {
+        display: grid;
+        grid-template: repeat(8, auto) / repeat(8, auto);
+        gap: 2.5cqi;
+        aspect-ratio: 1;
+        list-style: none;
+    }
+
+    li {
+        z-index: 2;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: rgba(0, 100, 255, 0.5);
+
+        &:nth-child(odd) {
+            z-index: 1;
+            background: rgba(255, 0, 200, 0.5);
+        }
+
+        /* row / column / row span / column span */
+        &:nth-child(1) { grid-area: 1 / 4 / span 2 / span 2; }
+        &:nth-child(2) { grid-area: 2 / 5 / span 2 / span 2; }
+        &:nth-child(3) { grid-area: 6 / 1 / span 2 / span 2; }
+        &:nth-child(4) { grid-area: 4 / 1 / span 2 / span 2; }
+        &:nth-child(5) { grid-area: 5 / 6 / span 2 / span 2; }
+        &:nth-child(6) { grid-area: 5 / 6; }
+        &:nth-child(7) { grid-area: 6 / 8; }
+        &:nth-child(8) { grid-area: 7 / 7; }
+    }
 }
 
-li {
-    z-index: 2;
-    border-radius: 50%;
-    background: rgba(0, 100, 255, 0.5);
-    max-width: 25ch;
-    aspect-ratio: 1 / 1;
-}
-
-li:nth-child(2n+1) {
-    background: rgba(255, 0, 200, 0.5);
-    z-index: 1;
-}
-
-li:nth-child(1) {
-    grid-row: 1 / span 2;
-    grid-column: 4 / span 2;
-}
-
-li:nth-child(2) {
-    grid-row: 2 / span 2;
-    grid-column: 5 / span 2;
-}
-
-li:nth-child(3) {
-    grid-row: 6 / span 2;
-    grid-column: 1 / span 2;
-}
-
-li:nth-child(4) {
-    grid-row: 4 / span 2;
-    grid-column: 1 / span 2;
-}
-
-li:nth-child(5) {
-    grid-row: 5 / span 2;
-    grid-column: 6 / span 2;
-}
-
-li:nth-child(6) {
-    grid-row: 5 / span 1;
-    grid-column: 6 / span 1;
-}
-
-li:nth-child(7) {
-    grid-row: 6 / span 1;
-    grid-column: 8 / span 1;
-}
-
-li:nth-child(8) {
-    grid-row: 7 / span 1;
-    grid-column: 7 / span 1;
-}
-
+/* Cat: columns come from .container */
 .cat {
-    grid-area: 4 / 3 / span 1 / span 2;
+    grid-column: cat;
     display: grid;
-    grid-template-columns: minmax(150px, 1fr) 1fr minmax(100px, 1fr) 1fr;
-    /* grid-template-columns: repeat(4, 1fr); */
-    grid-template-rows: minmax(120px, 2fr) min-content 1fr;
-    /* grid-template-rows: 1fr 2fr 0.5fr; */
+    grid-template-columns: subgrid;
+    grid-template-rows: minmax(120px, 1fr) min-content;
+
+    .image {
+        grid-column: image;
+        grid-row: 1 / span 2;
+        z-index: -1;
+    }
+
+    img {
+        /* Steady height while the frame widens from portrait to landscape.
+           It is about square at 750px, where <picture> swaps photo. */
+        width: 100%;
+        min-height: 28rem;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        object-position: left; /* keeps both eyes in the crop */
+    }
+
+    .cat-text {
+        grid-column: text;
+        grid-row: 2;
+        z-index: 2;
+
+        > span {
+            background-color: black;
+            color: white;
+            padding-top: 0.2em;
+            padding-inline: 0.5em;
+            box-decoration-break: clone;
+            font-size: var(--step-2);
+        }
+    }
 }
-
-.image {
-    grid-area: 1 / 1 / 3 / 4;
-    width: minamx(100px, 800px);
-    z-index: -1;
-}
-
-img {
-    width: 100%;
-    object-fit: cover;
-}
-
-.cat-text {
-    grid-area: 2 / 3 / span 1 / span 2;
-    max-width: 800px;
-    z-index: 2;
-}
-
-.cat-text > span {
-    background-color: black;
-    color: white;
-    padding-top: 0.2em;
-    padding-inline: 0.5em;
-    box-decoration-break: clone;
-    font-size: var(--step-2);
-}
-
-

@@ -1,15 +1,11 @@
-
-
+/* Fluid tokens, Utopia style.
+   cqi resolves where a token is used: against the nearest query container,
+   or the viewport when there is none. */
 :root {
-    /* Colors */
-    --clr-blue: rgba(24, 3, 255, 0.5);
-    --clr-yellow: rgba(255, 219, 3, 0.5);
-
-    /* Gap space */
-    --space-3xs-xs:clamp(0.25rem, calc(0.01rem + 1.20vw), 1.06rem);
+    /* Space */
+    --space-section: clamp(2.5rem, 1.63rem + 4.35cqi, 5rem);
 
     /* Font */
-    --step-4: clamp(2.44rem, calc(2.12rem + 1.59vw), 3.36rem);
-    --step-1: clamp(1.25rem, calc(1.05rem + 1.01vw), 1.83rem);
-    --step-2: clamp(1.56rem, calc(1.26rem + 1.53vw), 2.44rem);
+    --step-0: clamp(1rem, 0.87rem + 0.64cqi, 1.37rem);
+    --step-2: clamp(1.56rem, 1.26rem + 1.53cqi, 2.44rem);
 }
